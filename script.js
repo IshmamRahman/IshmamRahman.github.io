@@ -10,6 +10,8 @@ if (window.location.hash) {
 }
 
 window.scrollTo({ top: 0, behavior: "instant" });
+
+
 // ===== 1. DARK MODE (default) =====
 const toggle = document.getElementById("theme-toggle");
 const root = document.documentElement;
@@ -135,7 +137,8 @@ const ctx = canvas.getContext("2d");
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const chars = "01{}[]<>/;=$#ABCDEF0123456789".split("");
 const fontSize = 16;
-let drops = [];
+const trailLength = 18;
+let trails = [];
 let running = true;
 let lastTime = 0;
 
@@ -143,13 +146,13 @@ function resizeCanvas() {
     const ratio = window.devicePixelRatio || 1;
     canvas.width = hero.offsetWidth * ratio;
     canvas.height = hero.offsetHeight * ratio;
-    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+    ctx.setTransform(ratio, 0, 0, ratio, 0, 0); // keeps characters sharp on Retina screens
 
-    // One falling stream per column, each starting at a random height above the screen
+    // One stream per column, each remembering its last few characters
     const columns = Math.floor(hero.offsetWidth / fontSize);
-    drops = [];
+    trails = [];
     for (let i = 0; i < columns; i++) {
-        drops.push(Math.random() * -50);
+        trails.push({ y: Math.random() * -50, chars: [] });
     }
 }
 
@@ -164,28 +167,33 @@ function draw(time) {
     const w = hero.offsetWidth;
     const h = hero.offsetHeight;
 
-    // Fade out old characters a little each frame (this creates the trails)
-    ctx.globalCompositeOperation = "destination-out";
-    ctx.fillStyle = "rgba(0, 0, 0, 0.1)";
-    ctx.fillRect(0, 0, w, h);
-    ctx.globalCompositeOperation = "source-over";
-
-    // Draw one new character at the bottom of each stream
+    // Wipe the canvas completely each frame, so no ghosts are left behind
+    ctx.clearRect(0, 0, w, h);
     ctx.font = fontSize + "px monospace";
-    ctx.fillStyle = "rgba(125, 211, 252, 0.4)";
 
-    for (let i = 0; i < drops.length; i++) {
-        const char = chars[Math.floor(Math.random() * chars.length)];
-        const x = i * fontSize;
-        const y = drops[i] * fontSize;
-        ctx.fillText(char, x, y);
-
-        // After reaching the bottom, sometimes restart from the top
-        if (y > h && Math.random() > 0.975) {
-            drops[i] = 0;
+    trails.forEach(function (trail, i) {
+        // Add a new character to the stream, keep only the last 18
+        trail.chars.push(chars[Math.floor(Math.random() * chars.length)]);
+        if (trail.chars.length > trailLength) {
+            trail.chars.shift();
         }
-        drops[i]++;
-    }
+
+        // Draw the stream: oldest characters faintest, newest brightest
+        const x = i * fontSize;
+        for (let k = 0; k < trail.chars.length; k++) {
+            const row = trail.y - (trail.chars.length - 1 - k);
+            const alpha = ((k + 1) / trail.chars.length) * 0.45;
+            ctx.fillStyle = "rgba(125, 211, 252, " + alpha + ")";
+            ctx.fillText(trail.chars[k], x, row * fontSize);
+        }
+
+        // Once the whole stream has left the bottom, sometimes restart it at the top
+        if ((trail.y - trailLength) * fontSize > h && Math.random() > 0.975) {
+            trail.y = 0;
+            trail.chars = [];
+        }
+        trail.y++;
+    });
 }
 
 // Pause when the hero is scrolled out of view (saves battery)
@@ -229,10 +237,11 @@ const codeBg = document.createElement("div");
 codeBg.className = "code-bg";
 document.body.appendChild(codeBg);
 
-commands.forEach(function (command) {
+commands.forEach(function (command, index) {
     const line = document.createElement("span");
     line.textContent = command;
-    line.style.left = Math.random() * 85 + "%";
+    // Give each command its own lane across the screen, with a little randomness
+    line.style.left = (index / commands.length) * 88 + Math.random() * 3 + "%";
     line.style.fontSize = (12 + Math.random() * 6) + "px";
     line.style.animationDuration = (25 + Math.random() * 20) + "s";
     // A negative delay starts each line partway through, so the screen isn't empty on load
