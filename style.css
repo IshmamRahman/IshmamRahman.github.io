@@ -760,3 +760,28 @@ footer {
     z-index: -1;
     pointer-events: none;
 }
+
+/* ===== HERO SOCIAL LINKS ===== */
+.hero-social {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 12px;
+    margin-top: 22px;
+    font-weight: 600;
+    font-size: 0.95rem;
+}
+
+.hero-social a {
+    color: #cbd5e1;
+    text-decoration: none;
+    transition: color 0.2s;
+}
+
+.hero-social a:hover {
+    color: var(--accent);
+}
+
+.hero-social span {
+    color: #475569;
+}
