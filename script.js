@@ -248,3 +248,45 @@ commands.forEach(function (command, index) {
     line.style.animationDelay = (-Math.random() * 40) + "s";
     codeBg.appendChild(line);
 });
+// ===== 8. TERMINAL TYPING EFFECT =====
+const typedEl = document.getElementById("typed");
+const ticketLines = [
+    "ticket #1042: printer offline → resolved ✓",
+    "ticket #1043: password reset → resolved ✓",
+    "ticket #1044: new laptop setup → done ✓",
+    "ticket #1045: Wi-Fi keeps dropping → fixed ✓",
+    "az login → studying for AZ-900 ☁️"
+];
+
+if (reduceMotion) {
+    typedEl.textContent = ticketLines[0];
+} else {
+    let lineIndex = 0;
+    let charIndex = 0;
+    let deleting = false;
+
+    function typeLoop() {
+        const line = ticketLines[lineIndex];
+
+        if (!deleting) {
+            charIndex++;
+            typedEl.textContent = line.slice(0, charIndex);
+            if (charIndex === line.length) {
+                deleting = true;
+                setTimeout(typeLoop, 1800); // pause on the finished line
+                return;
+            }
+            setTimeout(typeLoop, 45);
+        } else {
+            charIndex--;
+            typedEl.textContent = line.slice(0, charIndex);
+            if (charIndex === 0) {
+                deleting = false;
+                lineIndex = (lineIndex + 1) % ticketLines.length;
+            }
+            setTimeout(typeLoop, 20);
+        }
+    }
+
+    setTimeout(typeLoop, 1200);
+}
