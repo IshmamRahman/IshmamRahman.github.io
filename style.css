@@ -887,3 +887,15 @@ footer {
         grid-template-columns: 1fr;
     }
 }
+
+/* ===== PROJECT LINK BUTTONS ===== */
+#projects .project-links {
+    margin-top: auto;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+#projects .project-links a {
+    margin-top: 0;
+}
